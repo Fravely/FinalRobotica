@@ -1,0 +1,45 @@
+# POSICIONES DE EJEMPLO. NO SON MEDIDAS REALES.
+# Sirven para el brazo simulado. Antes de mover el brazo real: enseñar los puntos
+# (pruebas/ensenar_poses.py), medir el marco del dock (pruebas/calibrar_dock.py),
+# probarlos a baja velocidad y recién entonces poner calibrado: true.
+# Si cada estación tiene una mesa distinta, crear poses_E1.yaml ... poses_E4.yaml.
+version: 1
+calibrado: false
+estacion: null            # 1..4; la variable GRANPRIX_ESTACION tiene prioridad
+
+velocidad:                # 1..100
+  viaje: 50
+  aproximacion: 25
+altura_aproximacion_mm: 50
+
+tolerancia:               # acople válido según la arquitectura
+  posicion_m: 0.04
+  angulo_deg: 6.0
+
+zona_segura:              # respecto a la base del brazo; ajustar a la mesa real
+  radio_min_mm: 100
+  radio_max_mm: 280
+  z_min_mm: 60
+  z_max_mm: 300
+
+pinza:
+  velocidad: 80
+  espera_s: 0.5
+  umbral_vacio: null      # valor de pinza cerrada SIN pieza + margen; null = no verificar
+
+marco_dock:               # punto de referencia del carrito en pose ideal, visto desde la base
+  origen_mm: [200.0, 0.0]
+  rumbo_deg: 0.0          # dirección del eje x del dock (hacia el tag)
+  signo_giro: 1
+
+reposo:                   # "angulos" (6 articulaciones) o "coords"
+  angulos: [0, 0, 0, 0, 0, 0]
+
+puntos:                   # [x, y, z, rx, ry, rz] en mm y grados, base del brazo
+  carrito:    [200.0,    0.0, 110.0, 180.0, 0.0,   0.0]   # con el carrito en pose ideal
+  almacen_A:  [ 80.0,  180.0, 100.0, 180.0, 0.0,   0.0]
+  almacen_B:  [130.0,  180.0, 100.0, 180.0, 0.0,   0.0]
+  almacen_C:  [180.0,  180.0, 100.0, 180.0, 0.0,   0.0]
+  deposito_A: [ 80.0, -180.0, 100.0, 180.0, 0.0,   0.0]
+  deposito_B: [130.0, -180.0, 100.0, 180.0, 0.0,   0.0]
+  deposito_C: [180.0, -180.0, 100.0, 180.0, 0.0,   0.0]

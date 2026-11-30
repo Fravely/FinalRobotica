@@ -1,0 +1,4 @@
+PyYAML          # app_equipo (poses.yaml)
+paho-mqtt       # pruebas/ejecutar_local.py
+pymycobot       # pruebas/brazo_pymycobot.py y herramientas del brazo real
+pytest          # pruebas
