@@ -1,0 +1,120 @@
+# Configuración de la carrera (la lee el nodo carrito). Todo lo que no esté aquí toma el
+# valor de capytown_esan/nucleo/config.py. Las variables de entorno GRANPRIX_EQUIPO y
+# GRANPRIX_BROKER ganan a este archivo; la clave del broker va en GRANPRIX_MQTT_CLAVE.
+# [PENDIENTE] = valor por confirmar con el docente o por medir en el robot.
+
+equipo: 10              # [PENDIENTE] número de equipo (el robot es "roscar10"); IP en carrera 192.168.50.(100+NN)
+modo: ensayo            # ensayo: sin turno ni broker obligatorios | carrera: el día de la tanda
+estrategia: recal       # recal (medir + reset + recalibrar) | reset | abierta (sin cámara en el pit)
+vueltas: 4
+tiempo_max_s: 720       # 12 min
+cuenta_regresiva_s: 3
+
+red:
+  broker: 192.168.50.10       # Race Control. En ensayo: 127.0.0.1 con broker_dev
+  puerto: 1883
+  usuario: null               # null = carritoNN (ACL del contrato)
+  requiere_broker: false      # true en carrera (se fuerza con modo: carrera)
+  requiere_turno: false       # true en carrera: «Iniciar» solo con el turno
+  timeout_enlace_s: 1.5       # el carrito se detiene si pierde el broker 1,5 s (sección 2)
+  intervalo_ping_s: 0.5
+  ntp: 192.168.50.10
+  telemetria_hz: 5
+
+estaciones:
+  modo: mqtt                  # mqtt | local (sin brazos: el carrito "hace" el cambio en t_cambio_local_s)
+  t_cambio_local_s: 3.0
+  t_max_respuesta_s: 4.0      # sin respuesta: reenvía la solicitud una vez y luego FALLA
+  t_max_cambio_s: 15.0
+  piezas: {1: [null, A], 2: [A, B], 3: [B, C], 4: [C, null]}   # pieza que trae -> con la que sale
+
+movimiento:
+  v_lineal: 0.10              # m/s (máximo del reto 0,20). Referencia de RC-1
+  v_angular: 0.50             # rad/s (máximo 0,8)
+  v_lenta: 0.04               # al final de cada avance, para frenar donde toca
+  w_lenta: 0.20
+  zona_lenta_m: 0.10
+  zona_lenta_deg: 15
+  anticipo_m: 0.004           # [PENDIENTE: ensayo_recta] cuánto antes frena para no pasarse
+  anticipo_deg: 1.0           # [PENDIENTE: ensayo_giro]
+  acel_lineal: 0.40
+  acel_angular: 2.0
+  kp_rumbo: 1.5               # sostén del rumbo de odometría en las rectas
+  w_max_rumbo: 0.25
+  fuente_giro: odom           # odom | imu (giros cerrados con el giróscopo)
+  pausa_entre_s: 0.30
+  servo_tag: true             # en los últimos servo_desde_m del tramo apunta al centro del tag
+  servo_desde_m: 0.70
+  kp_servo: 1.2
+  max_lineal: 0.20
+  max_angular: 0.80
+
+pit:
+  tol_pos_m: 0.04             # acople válido del reto: 4 cm y 6°
+  tol_ang_deg: 6.0
+  margen_pos_m: 0.005         # se acepta con 3,5 cm y 5° (la medida tiene ruido y el juez mira el video)
+  margen_ang_deg: 1.0
+  max_reintentos: 2
+  ajuste_fino: true           # dentro de tolerancia pero > fino_*: un ajuste barato (no es reintento)
+  fino_pos_m: 0.010
+  fino_ang_deg: 1.0
+  fino_hasta_s: 4.0
+  lateral_directo_m: 0.015
+  retroceso_m: 0.12           # reintento con error lateral: retrocede y vuelve a entrar
+  asentar_s: 0.35
+  muestras_min: 8
+  t_medicion_max_s: 1.5
+  t_pit_max_s: 10.0
+  busqueda_deg: 10            # si no ve el tag: gira ±10° buscándolo (cuenta como reintento)
+  fusion_rumbo: true          # el rumbo del pit mezcla el del tag con el de la odometría
+  sigma_tag_deg: 2.0          # [PENDIENTE: M3 -> tagA por imagen]
+  muestras_indep: 15
+  sigma_giro_deg: 2.0         # [PENDIENTE: M2 -> sth]
+  sigma_avance_deg_m: 0.5     # [PENDIENTE: M1 -> sdh]
+  sigma_inicial_deg: 3.0
+
+calibracion:
+  alpha: 0.35                 # paso del filtro exponencial (el del simulador)
+  paso_max: 0.02              # máximo cambio de escala por pit
+  cd_inicial: 1.0
+  ca_inicial: 1.0
+  giro_min_deg: 45
+  limite_inf: 0.85
+  limite_sup: 1.15
+
+camara:
+  backend: camara             # camara (/dev/video) | ros (tópico de imagen) | sim (robot_simulado) | ninguno
+  dispositivo: 0
+  topico_imagen: /image_raw
+  ancho: 640                  # el reto pide video 640x480 a 15 fps
+  alto: 480
+  fps: 15
+  archivo_intrinsecos: camara.yaml   # lo escribe calibrar_camara; si no tiene fx, se usa fov_h_deg
+  fov_h_deg: 70               # [PENDIENTE] solo si no hay calibración
+  tag_tamano_m: 0.060         # lado negro del tag impreso: mídanlo con regla
+  familia: tag36h11
+  detector: auto              # auto (OpenCV aruco, y si no pupil_apriltags) | aruco | pupil
+  montaje: {x: 0.12, y: 0.0, yaw_deg: 0.0, pitch_deg: 0.0}   # [PENDIENTE: calibrar_montaje]
+  servo_s1: null              # ángulos del soporte de la cámara (/servo_s1, /servo_s2) si hay que fijarlos
+  servo_s2: null
+
+# Docks del reto en metros (sección 4). [PENDIENTE] reemplazar con docks/dock_frames.yaml del curso.
+# rumbo_deg = hacia dónde mira el carrito al llegar; tag_distancia = de la cruz al plano del tag.
+docks:
+  - {numero: 1, x: 0.40, y: 0.40, rumbo_deg: -90, tag_id: 1, tag_distancia: 0.40}
+  - {numero: 2, x: 2.40, y: 0.40, rumbo_deg: 0, tag_id: 2, tag_distancia: 0.40}
+  - {numero: 3, x: 2.40, y: 2.40, rumbo_deg: 90, tag_id: 3, tag_distancia: 0.40}
+  - {numero: 4, x: 0.40, y: 2.40, rumbo_deg: 180, tag_id: 4, tag_distancia: 0.40}
+
+registro:
+  carpeta: /root/yahboomcar_ws/evidencia   # = /home/pi/yahboomcar_ws/evidencia en la Pi
+  video: true
+  bag: true
+  sensores_hz: 10
+  topicos_bag: [/odom, /odom_raw, /cmd_vel, /cmd_vel_auto, /tf, /tf_static, /imu, /battery,
+                /battery_state, /pit/medicion, /pit/calibracion, /scan]
+
+tablero:
+  puerto: 8080
+  video_solo_con_turno: true  # el reto: solo el equipo con turno abre su video en vivo
+  fps_video: 8

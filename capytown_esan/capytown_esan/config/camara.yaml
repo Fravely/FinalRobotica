@@ -1,0 +1,6 @@
+# Intrínsecos de la cámara del carrito. [PENDIENTE] los escribe calibrar_camara:
+#   ros2 run capytown_esan calibrar_camara --columnas 9 --filas 6 --cuadro-mm 25
+# Mientras no haya fx, fy, cx, cy aquí, el carrito usa camara.fov_h_deg de carrera.yaml
+# (aproximado y sin distorsión).
+ancho: 640
+alto: 480
