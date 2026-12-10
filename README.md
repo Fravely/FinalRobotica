@@ -1,80 +1,83 @@
-# FinalRobotica
+# Gran Prix ESAN · Roscar y JetCobot
 
-Repositorio del equipo para el proyecto de Robótica. Incluye dos componentes que trabajan en paralelo: el carrito Yahboom RosCar y el panel de control del brazo JetCobot para Gran Prix.
+Proyecto de Robótica del equipo 20. El **Roscar** recorre una pista cuadrada de 2 × 2 m y usa AprilTags para corregir su trayectoria hacia cuatro estaciones. El **JetCobot** observa la zona de parada con su propia cámara, localiza un cubo por color y ejecuta la operación elegida desde su panel web.
 
-## Estructura
+El equipo observó al Roscar completar vueltas en pista. El panel del brazo admite simulación y operación física. La coordinación automática entre ambos mediante MQTT queda pendiente de integración y validación con el brazo real.
 
-```text
-Robótica/
-├── Brazo/
-│   └── panel_granprix/                 Panel web y lógica del JetCobot
-└── Carro/
-    └── Proyecto_Roscar_15s/
-        └── capytown_esan/              Paquete ROS 2 del RosCar
-```
+## Recorrido del Roscar
 
-Cada componente mantiene sus propias instrucciones detalladas:
+1. El carro sale de E1 alineado hacia E2. La secuencia de destinos es **E2 → E3 → E4 → E1**.
+2. Mientras avanza, sostiene el rumbo con la odometría. Cuando reconoce el ID de destino, el controlador PID calcula una corrección angular para dirigirse hacia ese tag. Cada nueva imagen actualiza la corrección.
+3. Frena al confirmar el tag cerca de la marca y alineado en tres lecturas recientes, o al completar el tramo de 2 m por odometría. Un tag visible a distancia ya sirve para corregir la dirección.
+4. En una esquina intermedia espera 3 s, gira 90° en el sentido elegido, permanece detenido durante la pausa programada y sale hacia la siguiente estación.
+5. Al volver a E1 se cierra la vuelta. Al alcanzar el número programado, la tanda termina allí. La validez de una vuelta en la competición también depende de los intercambios en las estaciones.
 
-- Brazo: [`Brazo/panel_granprix/LEEME.md`](Brazo/panel_granprix/LEEME.md)
-- Carro: [`Carro/Proyecto_Roscar_15s/capytown_esan/README.md`](Carro/Proyecto_Roscar_15s/capytown_esan/README.md)
+### Parámetros y calibración
 
-## Brazo JetCobot Gran Prix
+Las rutas de esta tabla parten de la carpeta del paquete ROS, `capytown_esan/`.
 
-El panel del brazo controla una cámara y el puerto serie del JetCobot desde un único proceso Python. Incluye modos manual y automático, detección por color, calibración de poses, registro de ciclos y una parada de emergencia desde la interfaz.
+| Ajuste | Valor | Dónde se controla |
+|---|---|---|
+| Vueltas y pausa después del giro | El archivo distribuido trae **4 vueltas y 15 s**. El ajuste solicitado para la demostración es **3 vueltas y 20 s**. | `config/carrera.yaml`, clave `vueltas`, y `capytown_esan/nucleo/piloto.py`, función `_planificar_tramo`, instrucción `movimientos.append(("espera", 15.0))` |
+| Velocidad de avance y giro | 0,10 m/s y 0,50 rad/s | `config/carrera.yaml`, claves `v_lineal` y `v_angular` |
+| Pausa antes del giro local | 3 s | `config/carrera.yaml`, clave `t_cambio_local_s` |
+| Radio de rueda y separación efectiva | 0,03120 m y 0,2230 m | `config/wheel_params.yaml`, leído por `odom_corrector` para corregir la odometría |
+| Cámara y marcadores | 640 × 480 px, familia 36h11, lado de 60 mm | `config/camara.yaml` y `config/carrera.yaml` |
+| Guiado visual | Kp = 1,2, Ki = 0,10 y Kd = 0,06 | `kp_servo` en `carrera.yaml` y `_corregir_tag` en `capytown_esan/nucleo/ejecutor.py` |
 
-El entorno de trabajo actual del brazo usa ROS 2 Humble con `ROS_DOMAIN_ID=72`. La Jetson se alcanzó en la red local por `172.32.1.23`.
+El Roscar obtuvo un error RMS de reproyección de **0,797 px** con 20 imágenes del tablero de ajedrez. Para reproducir esa calibración hay que conservar el `camara.yaml` guardado en el robot. El archivo del ZIP solo incluye la resolución.
 
-### Cargar el panel en la Jetson
+### Arrancar el carro en el laboratorio
 
-Desde PowerShell:
-
-```powershell
-scp "\panel_granprix_20261207_1822.tar" jetson@172.32.1.23:/home/jetson/
-ssh jetson@172.32.1.23
-```
-
-Dentro de la Jetson:
+Estos comandos suponen que el paquete ya está instalado en el Roscar 10, con ROS 2 Humble y el contenedor `ros2_dev` en ejecución. Desde Windows, entra por SSH con `ssh pi@10.42.0.1`. Si ya estás en el escritorio remoto, abre una terminal en el robot.
 
 ```bash
-source /opt/ros/humble/setup.bash
-export ROS_DOMAIN_ID=72
-mkdir -p ~/panel_granprix
-tar -xf ~/panel_granprix_20261207_1822.tar -C ~/panel_granprix
-cd ~/panel_granprix/panel_granprix
-python3 panel.py
-```
-
-Antes de iniciar el panel, cerrar notebooks u otros programas que tengan abiertos la cámara o el puerto `/dev/ttyUSB0`. Para probar sin hardware:
-
-```bash
-python3 panel.py --simulado
-```
-
-Las pruebas del panel se ejecutan desde la misma carpeta:
-
-```bash
-python3 -m pytest tests
-```
-
-## Carrito RosCar
-
-`capytown_esan` es un paquete ROS 2 Humble para el Yahboom MicroROS-Pi5. Contiene las herramientas de RC-0, la odometría corregida y los nodos de carrera Gran Prix, visión de tags, acople, evidencia y tablero local.
-
-La instalación, compilación y ejecución en el RosCar están documentadas en el README del paquete. Como referencia, el entorno se inicia dentro de `ros2_dev`:
-
-```bash
+docker exec -it ros2_dev bash
 source /opt/ros/humble/setup.bash
 source /root/yahboomcar_ws/install/setup.bash
 export ROS_DOMAIN_ID=20
+ros2 launch capytown_esan carrera.launch.py modo:=ensayo equipo:=20 estaciones:=local estrategia:=recal
 ```
 
-## Seguridad
+Deja la terminal abierta. Desde un equipo conectado a la red del Roscar, abre el [tablero del carro](http://10.42.0.1:8080). En **Carrera**, selecciona E1 y el sentido de la pista. Coloca el carro en la marca, usa **Reset a cero** con el carro en su posición inicial y confirma **Bloque verificado sobre el Roscar** cuando corresponda. Pulsa **Iniciar Gran Prix**. **Terminar tanda** finaliza el recorrido y **E-STOP** detiene el movimiento y bloquea los mandos.
 
-- Supervisar físicamente cualquier movimiento del carrito o del brazo.
-- Mantener accesible la parada física del equipo.
-- No ejecutar dos procesos que controlen el mismo actuador o cámara.
-- Confirmar los parámetros y el dominio ROS antes de iniciar una prueba.
+## Operación del JetCobot
 
-## Estado del repositorio
+Desde la carpeta del proyecto del brazo, elige una de estas dos formas de arranque.
 
-El repositorio contiene código, configuraciones, pruebas y registros de los dos equipos. Los archivos generados durante pruebas reales deben revisarse antes de hacer `git add -A`, especialmente bags de ROS, videos, archivos TAR y respaldos grandes.
+**Simulación en una computadora con Python 3, OpenCV y NumPy**
+
+```bash
+cd panel_granprix
+python3 panel.py --simulado --puerto 8090
+```
+
+**Brazo físico en el Jetson**, con OpenCV, NumPy y pymycobot instalados
+
+```bash
+cd ~/panel_granprix
+python3 panel.py
+```
+
+Abre la URL con el código de acceso que imprime la terminal. Para usar el equipo físico, cierra antes los kernels de Jupyter que tengan abiertos el puerto del brazo o la cámara. En **Calibración y utilidades** comprueba las poses de Observación, agarre y depósito, y la zona de imagen donde frena el carro. La simulación usa su propia carpeta `config_simulado/`.
+
+En el panel selecciona estación, color, acción y modo. **Manual** ejecuta un ciclo y **Automatizar** repite el proceso con cada llegada. El brazo observa el cubo, comprueba su quietud y espera un margen de 2 s antes de bajar. Si el cubo vuelve a moverse durante ese margen, reinicia la espera. Las acciones disponibles incluyen guardar el cubo, intercambiarlo, mantenerlo elevado o dejarlo en su sitio. El archivo revisado trae **E2, rojo, mantener, modo fijo**. Para un intercambio, selecciona **Agarrar y cambiar por otro color**. **PARAR** detiene el brazo.
+
+## Archivos para seguir el código
+
+| Proyecto | Archivo | Función |
+|---|---|---|
+| Roscar | `launch/carrera.launch.py` y `capytown_esan/carrito.py` | Lanzan los nodos, cargan los parámetros y conectan el piloto con ROS y el tablero. |
+| Roscar | `capytown_esan/nucleo/tag.py` y `piloto.py` en la misma carpeta | El detector obtiene el ID. El piloto recibe la observación en `muestra_tag` y decide si corresponde al destino. |
+| Roscar | `capytown_esan/nucleo/ejecutor.py` | Aplica la corrección de rumbo y ejecuta los movimientos y las esperas. |
+| Brazo | `panel.py` y `granprix_panel/servidor.py` | Inician la aplicación y exponen la interfaz web, el estado y el video. |
+| Brazo | `granprix_panel/vision.py` y `granprix_panel/maquina.py` | Detectan el cubo y coordinan el paso de observación a agarre, acción y retirada. |
+| Brazo | `granprix_panel/operaciones.py`, `brazo.py` y `stock.py` en la misma carpeta | Ejecutan las poses, controlan el hardware y registran el inventario. |
+
+## Integración prevista entre carro y brazo
+
+En el circuito local, la pausa posterior al giro termina por tiempo. Para operar con el brazo físico, el siguiente avance debe depender también del resultado de la estación.
+
+Para E2, el Roscar dispone del contrato MQTT `granprix/estacion/2/solicitud` y `granprix/estacion/2/resultado`. El adaptador pendiente en el JetCobot debe asociar cada solicitud con **un solo ciclo**, conservar su identificador y responder cuando la operación termine y el brazo vuelva a Observación, fuera de la trayectoria. El carro podrá salir cuando se hayan cumplido la pausa mínima y la confirmación de esa solicitud. Ante un fallo o pérdida de enlace debe permanecer detenido.
+
+La aceptación de una orden por la API del panel indica que el brazo la puso en cola. La confirmación de salida debe emitirse después de la retirada física. Este intercambio queda pendiente de prueba conjunta en pista.
