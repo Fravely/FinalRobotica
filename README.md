@@ -29,7 +29,7 @@ El entorno de trabajo actual del brazo usa ROS 2 Humble con `ROS_DOMAIN_ID=72`. 
 Desde PowerShell:
 
 ```powershell
-scp "C:\Users\Jesus\Downloads\panel_granprix_20261207_1822.tar" jetson@172.32.1.23:/home/jetson/
+scp "\panel_granprix_20261207_1822.tar" jetson@172.32.1.23:/home/jetson/
 ssh jetson@172.32.1.23
 ```
 
