@@ -1,0 +1,17 @@
+fecha,estacion,color,accion,modo,ok,duracion_s,delta_x_mm,delta_y_mm,stock_estacion,detalle
+2026-12-07 14:55:23,1,rojo,mantener,fijo,False,0.0,-32.9,30.2,0,El carro frenó a 45 mm del punto enseñado (máximo 40): no se recoge
+2026-12-07 16:45:51,1,verde,mantener,fijo,True,28.9,-5.7,-0.3,1,Agarrar y mantener en un punto elevado
+2026-12-07 16:47:05,1,verde,mantener,fijo,True,25.3,-5.9,1.6,2,Agarrar y mantener en un punto elevado
+2026-12-07 17:01:28,1,verde,cambiar,fijo,False,0.0,44.8,-46.5,2,El carro frenó a 65 mm del punto enseñado (máximo 40): no se recoge
+2026-12-07 17:02:44,1,verde,cambiar,fijo,True,46.5,13.4,-12.7,3,Agarrar y cambiar por otro color
+2026-12-07 17:04:35,1,verde,cambiar,fijo,True,42.7,15.4,-10.9,4,Agarrar y cambiar por otro color
+2026-12-07 17:06:35,1,rojo,cambiar,fijo,True,38.4,27.7,-21.5,5,Agarrar y cambiar por otro color
+2026-12-07 17:06:53,1,rojo,mantener,fijo,False,0.0,20.7,-42.5,5,El carro frenó a 47 mm del punto enseñado (máximo 40): no se recoge
+2026-12-07 17:07:10,1,rojo,mantener,fijo,False,0.0,22.5,-38.8,5,El carro frenó a 45 mm del punto enseñado (máximo 40): no se recoge
+2026-12-07 17:07:28,1,rojo,mantener,fijo,False,0.0,24.5,-38.2,5,El carro frenó a 45 mm del punto enseñado (máximo 40): no se recoge
+2026-12-07 17:07:51,1,rojo,mantener,fijo,False,0.0,31.2,-31.7,5,El carro frenó a 45 mm del punto enseñado (máximo 40): no se recoge
+2026-12-07 17:08:28,1,rojo,mantener,fijo,True,22.9,19.7,-18.7,6,Agarrar y mantener en un punto elevado
+2026-12-07 17:15:20,1,verde,cambiar,seguimiento,True,40.9,-2.6,1.1,1,Agarrar y cambiar por otro color
+2026-12-07 17:41:10,1,verde,cambiar,seguimiento,True,36.9,18.6,1.5,2,Agarrar y cambiar por otro color
+2026-12-07 17:55:39,2,rojo,mantener,fijo,True,30.6,-1.9,3.0,1,Agarrar y mantener en un punto elevado
+2026-12-07 17:57:29,2,rojo,mantener,fijo,True,25.4,0.1,-2.2,2,Agarrar y mantener en un punto elevado

@@ -1,0 +1,12 @@
+{
+  "estacion": 2,
+  "color": "rojo",
+  "accion": "mantener",
+  "modo": "fijo",
+  "colores": {
+    "1": "verde",
+    "2": "rojo",
+    "3": "verde",
+    "4": "azul"
+  }
+}

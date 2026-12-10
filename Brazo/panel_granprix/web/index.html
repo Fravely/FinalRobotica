@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JetCobot · Panel GranPrix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/static/panel.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header class="cabecera">
+  <div class="marca">
+    <h1>JetCobot <span id="nombre-estacion">estación 1</span></h1>
+    <p class="sub">Panel del GranPrix</p>
+  </div>
+  <div class="indicadores" aria-label="Conexiones">
+    <span class="indicador" id="ind-brazo"><i></i><b>Brazo</b> <em>sin datos</em></span>
+    <span class="indicador" id="ind-camara"><i></i><b>Cámara</b> <em>sin datos</em></span>
+    <span class="indicador simulado" id="ind-simulado" hidden><b>Simulado</b> <em>sin robot</em></span>
+  </div>
+  <div class="paro-zona">
+    <button type="button" class="rearmar" id="btn-rearmar" hidden>Rearmar</button>
+    <button type="button" class="paro" id="btn-parar" aria-keyshortcuts="Escape"
+            title="Detiene el brazo de inmediato (tecla Esc)">
+      <span>Parar</span>
+    </button>
+  </div>
+</header>
+
+<div class="aviso-token" id="aviso-token" hidden>
+  Puede ver el panel, pero no mover el brazo: abra el enlace con el código de acceso que muestra
+  la terminal al iniciar (termina en <code>?t=…</code>).
+</div>
+
+<main class="tablero">
+  <!-- Fila 1 (boceto): cámara | coordenadas | joints | control. Debajo: registro.
+       Al final: calibración (izquierda) y ajuste de joints (derecha). -->
+  <section class="camara" aria-label="Cámara del brazo">
+    <div class="pantalla video">
+      <img id="video" alt="Video en vivo de la cámara del brazo con la detección del cubo" src="/video.mjpg">
+      <p class="sin-video" id="sin-video" hidden>Sin imagen de la cámara</p>
+    </div>
+    <p class="pie-video"><span id="pie-color">Detectando verde</span><span id="pie-fps"></span></p>
+  </section>
+
+  <section class="lecturas coordenadas" aria-labelledby="t-coord">
+    <h2 id="t-coord">Coordenadas</h2>
+    <dl class="pantalla xyz">
+      <div><dt>X</dt><dd id="x">—</dd><span>mm</span></div>
+      <div><dt>Y</dt><dd id="y">—</dd><span>mm</span></div>
+      <div><dt>Z</dt><dd id="z">—</dd><span>mm</span></div>
+      <div class="giro"><dt>RX</dt><dd id="rx">—</dd><span>°</span></div>
+      <div><dt>RY</dt><dd id="ry">—</dd><span>°</span></div>
+      <div><dt>RZ</dt><dd id="rz">—</dd><span>°</span></div>
+    </dl>
+    <p class="edad" id="edad"></p>
+  </section>
+
+  <section class="lecturas joints" aria-labelledby="t-joints">
+    <h2 id="t-joints">Joints</h2>
+    <ol class="pantalla barras" id="barras"></ol>
+  </section>
+
+  <!-- Columna derecha: control (sin cambios, más el deslizador de velocidad) -->
+  <aside class="control" aria-label="Control y configuración">
+    <div class="placa">
+      <h2>Estación</h2>
+      <div class="estaciones" id="estaciones" role="radiogroup" aria-label="Estación"></div>
+      <div class="fila-color">
+        <span class="etiqueta" id="t-color">Color objetivo</span>
+        <div class="colores" id="colores" role="radiogroup" aria-labelledby="t-color"></div>
+      </div>
+      <p class="nota">Cada estación hace la misma acción configurada abajo.</p>
+    </div>
+
+    <div class="placa">
+      <h2 id="t-accion">Acción</h2>
+      <div class="acciones" id="acciones" role="radiogroup" aria-labelledby="t-accion"></div>
+    </div>
+
+    <div class="placa">
+      <h2 id="t-modo">Modo</h2>
+      <div class="modos" id="modos" role="radiogroup" aria-labelledby="t-modo"></div>
+    </div>
+
+    <div class="placa velocidad">
+      <div class="vel-cabeza">
+        <h2 id="t-vel"><label for="vel">Velocidad</label></h2>
+        <output id="vel-valor" for="vel">—</output>
+      </div>
+      <input type="range" id="vel" min="5" max="60" step="1" value="35">
+      <div class="vel-atajos" role="group" aria-label="Velocidades rápidas">
+        <button type="button" class="tecla" data-vel="20">Lenta 20</button>
+        <button type="button" class="tecla" data-vel="35">Normal 35</button>
+        <button type="button" class="tecla" data-vel="50">Rápida 50</button>
+      </div>
+      <p class="nota" id="vel-detalle"></p>
+    </div>
+
+    <div class="placa velocidad">
+      <div class="vel-cabeza">
+        <h2 id="t-sat"><label for="sat-gamma">Saturación</label></h2>
+        <output id="sat-valor" for="sat-gamma">—</output>
+      </div>
+      <input type="range" id="sat-gamma" min="0.5" max="4" step="0.1" value="1"
+             aria-label="Gamma de saturación">
+      <input type="range" id="sat-ganancia" min="0.5" max="4" step="0.1" value="1"
+             aria-label="Ganancia de saturación">
+      <div class="vel-atajos" role="group" aria-label="Saturaciones rápidas">
+        <button type="button" class="tecla" data-sat="1,1">Sin realce</button>
+        <button type="button" class="tecla" data-sat="1.6,1">Suave</button>
+        <button type="button" class="tecla" data-sat="2.4,1.2">Fuerte</button>
+      </div>
+      <p class="nota">Gamma (arriba) levanta los píxeles pálidos, como la cara del cubo con
+        reflejo. Ganancia (abajo) sube todo por igual. Se ve en el video al instante.</p>
+    </div>
+
+    <div class="placa mando">
+      <div class="botonera">
+        <button type="button" class="tecla principal" id="btn-auto">Automatizar</button>
+        <button type="button" class="tecla" id="btn-manual">Manual</button>
+      </div>
+      <p class="ayuda-botones">Automatizar guarda esta configuración y repite el ciclo con cada carro.
+        Manual lo hace una sola vez.</p>
+      <div class="pantalla estado" aria-live="polite">
+        <p class="estado-nombre" id="estado-nombre">Conectando…</p>
+        <p class="estado-detalle" id="estado-detalle"></p>
+        <div class="margen" id="margen" hidden>
+          <div class="margen-barra"><i id="margen-relleno"></i></div>
+          <span id="margen-texto"></span>
+        </div>
+        <ul class="faltan" id="faltan"></ul>
+        <button type="button" class="tecla liberar" id="btn-liberar" hidden>Liberar el cubo</button>
+      </div>
+    </div>
+
+    <div class="placa">
+      <h2>Stock</h2>
+      <table class="stock">
+        <caption class="oculto">Cubos guardados por estación</caption>
+        <tbody id="stock-filas"></tbody>
+      </table>
+      <p class="reposicion" id="reposicion"></p>
+      <div class="botonera chica">
+        <button type="button" class="tecla" id="btn-vaciar">Vaciar almacén</button>
+        <button type="button" class="tecla" id="btn-reponer">Reponer fila</button>
+      </div>
+    </div>
+  </aside>
+
+  <section class="registro" aria-labelledby="t-registro">
+    <h2 id="t-registro">Registro</h2>
+    <ol class="pantalla eventos" id="eventos" aria-live="polite"></ol>
+  </section>
+
+  <!-- Abajo a la izquierda: calibraciones, poses guardadas y cámara -->
+  <details class="placa calibracion" id="calibracion" open>
+    <summary><h2>Calibración y utilidades</h2></summary>
+    <div class="cal-cuerpo">
+      <div class="cal-poses">
+        <p class="nota">Enseñe las poses en este orden. Para cada una: suelte el torque, lleve el brazo
+          con la mano (o con Ajuste de joints), pulse Guardar y vuelva a bloquear el torque.</p>
+        <div class="botonera chica">
+          <button type="button" class="tecla" id="btn-soltar">Soltar torque</button>
+          <button type="button" class="tecla" id="btn-bloquear">Bloquear torque</button>
+          <button type="button" class="tecla" id="btn-abrir">Abrir pinza</button>
+          <button type="button" class="tecla" id="btn-cerrar">Cerrar pinza</button>
+        </div>
+        <ol class="poses" id="poses"></ol>
+      </div>
+      <div class="cal-otros">
+        <div class="cal-camara">
+          <p><b>Cámara</b> <span id="cal-estado">sin calibrar</span></p>
+          <p class="nota">Ponga un cubo del color objetivo en el punto de agarre del carro. El brazo
+            irá a observación y moverá la cámara 2 cm en X y en Y.</p>
+          <button type="button" class="tecla" id="btn-calibrar">Calibrar cámara</button>
+        </div>
+        <div class="roi">
+          <p><b>Zona de detección (ROI)</b> en % de la imagen. Que cubra solo donde frena el carro.</p>
+          <p class="nota">x0, y0 = esquina superior izquierda · x1, y1 = esquina inferior derecha.
+            0, 0, 100, 100 es la imagen completa.</p>
+          <div class="roi-campos">
+            <label>x0 <input type="number" min="0" max="100" step="1" id="roi0"></label>
+            <label>y0 <input type="number" min="0" max="100" step="1" id="roi1"></label>
+            <label>x1 <input type="number" min="0" max="100" step="1" id="roi2"></label>
+            <label>y1 <input type="number" min="0" max="100" step="1" id="roi3"></label>
+            <button type="button" class="tecla" id="btn-roi">Guardar ROI</button>
+          </div>
+        </div>
+        <div class="referencias">
+          <label for="sel-ref"><b>Poses de referencia</b> (notebook ctrl_poses y Logística 2)</label>
+          <div class="roi-campos">
+            <select id="sel-ref"></select>
+            <button type="button" class="tecla" id="btn-ref">Ir</button>
+            <button type="button" class="tecla" id="btn-home">Ir a home</button>
+            <button type="button" class="tecla" id="btn-reconectar">Reconectar brazo</button>
+          </div>
+          <p class="nota">Antes de mover el brazo, revise que no haya nada en su camino.</p>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <!-- Abajo a la derecha: joints punto por punto -->
+  <section class="placa ajuste" id="ajuste" aria-labelledby="t-ajuste">
+    <h2 id="t-ajuste">Ajuste de joints</h2>
+    <p class="nota">El brazo tiene 6 articulaciones: J1 es la base y J6 el giro de la pinza.
+      Cada orden mueve solo esa articulación; las demás se quedan donde están. Necesita el torque
+      bloqueado. Use − y + para avanzar un paso, o escriba el ángulo y pulse Ir. Luego puede
+      guardar la pose en Calibración.</p>
+    <div class="fila-paso">
+      <span class="etiqueta" id="t-paso">Paso</span>
+      <div class="pasos" id="pasos" role="radiogroup" aria-labelledby="t-paso"></div>
+    </div>
+    <ol class="ajuste-joints" id="ajuste-joints"></ol>
+    <div class="botonera chica">
+      <button type="button" class="tecla" id="btn-copiar">Copiar pose actual</button>
+      <button type="button" class="tecla" id="btn-mover-todo">Mover a estos ángulos</button>
+    </div>
+  </section>
+</main>
+
+<div class="aviso" id="aviso" role="status" aria-live="assertive" hidden></div>
+<script src="/static/panel.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# Posición oficial de los docks (sección 4 del reto). La lee el nodo carrito si carrera.yaml
+# tiene `dock_frames: dock_frames.yaml` y el tablero la dibuja en el MAPA DE PISTA.
+#
+# [ADAPTAR] Formato supuesto: el curso todavía no publicó docks/dock_frames.yaml. Cuando llegue,
+# copien el oficial aquí. Si su formato no se reconoce, el carrito avisa en el tablero y sigue con
+# los `docks:` de carrera.yaml (ver capytown_esan/nucleo/docks.py para las formas aceptadas).
+#
+# Marco `map`: origen en la esquina suroeste de la zona de 2,8 x 2,8 m, x al este, y al norte.
+# rumbo_deg: hacia dónde mira el carrito al llegar (hacia el tag); tag_distancia: de la cruz al tag.
+unidades: cm
+docks:
+  D1: {x: 40,  y: 40,  rumbo_deg: -90, tag_id: 1, tag_distancia: 40}
+  D2: {x: 240, y: 40,  rumbo_deg: 0,   tag_id: 2, tag_distancia: 40}
+  D3: {x: 240, y: 240, rumbo_deg: 90,  tag_id: 3, tag_distancia: 40}
+  D4: {x: 40,  y: 240, rumbo_deg: 180, tag_id: 4, tag_distancia: 40}

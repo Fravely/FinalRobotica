@@ -1,0 +1,153 @@
+{
+  "servidor": {
+    "host": "0.0.0.0",
+    "puerto": 8080,
+    "token": ""
+  },
+  "brazo": {
+    "puerto": "/dev/ttyUSB0",
+    "baudios": 1000000,
+    "velocidad": 35,
+    "velocidad_aproximacion": 20,
+    "velocidad_max": 60,
+    "pinza_abierta": 100,
+    "pinza_cerrada": 15,
+    "velocidad_pinza": 45,
+    "umbral_pinza_vacia": null,
+    "tolerancia_grados": 3.0,
+    "tolerancia_mm": 10.0,
+    "timeout_movimiento_s": 20.0,
+    "timeout_pinza_s": 8.0,
+    "z_min_mm": -70.0,
+    "margen_bajo_poses_mm": 5.0,
+    "margen_bajo_punto_mm": 12.0,
+    "tolerancia_paso_mm": 18.0,
+    "tolerancia_agarre_mm": 15.0,
+    "compensacion_max_mm": 15.0,
+    "velocidad_general": 50
+  },
+  "camara": {
+    "indice": 0,
+    "ancho": 640,
+    "alto": 480,
+    "fps_proceso": 15,
+    "calidad_jpeg": 70
+  },
+  "vision": {
+    "area_min_px": 800,
+    "roi": [
+      0.0,
+      0.1,
+      1.0,
+      1.0
+    ],
+    "rangos": {
+      "amarillo": {
+        "h": [
+          [
+            20,
+            35
+          ]
+        ],
+        "s_min": 80,
+        "v_min": 80
+      },
+      "rojo": {
+        "h": [
+          [
+            0,
+            10
+          ],
+          [
+            170,
+            179
+          ]
+        ],
+        "s_min": 130,
+        "v_min": 50
+      },
+      "verde": {
+        "h": [
+          [
+            40,
+            80
+          ]
+        ],
+        "s_min": 110,
+        "v_min": 60
+      },
+      "azul": {
+        "h": [
+          [
+            100,
+            135
+          ]
+        ],
+        "s_min": 60,
+        "v_min": 60
+      }
+    },
+    "metodo": "tag",
+    "tags": {
+      "1": "azul",
+      "2": "verde",
+      "3": "rojo",
+      "4": "amarillo"
+    },
+    "area_min_color_px": 10000,
+    "realce": {
+      "ganancia_saturacion": 1.0,
+      "gamma_saturacion": 2.4
+    }
+  },
+  "freno": {
+    "ventana_s": 0.5,
+    "umbral_mm": 3.0,
+    "umbral_px": 8.0,
+    "margen_s": 2.0,
+    "hueco_max_s": 0.4,
+    "salida_s": 1.0,
+    "espera_manual_s": 30.0,
+    "exigir_llegada": true,
+    "llegada_mm": 25.0,
+    "llegada_px": 40.0,
+    "asentar_s": 0.6
+  },
+  "seguimiento": {
+    "ganancia": 0.6,
+    "paso_max_mm": 20.0,
+    "zona_mm": 60.0,
+    "banda_muerta_mm": 5.0,
+    "asentar_s": 0.6,
+    "velocidad": 30
+  },
+  "acciones": {
+    "altura_aproximacion_mm": 25.0,
+    "max_correccion_mm": 40.0,
+    "mantener_s": 5.0,
+    "tras_mantener": "almacen"
+  },
+  "almacen": {
+    "capacidad": 6
+  },
+  "reposicion": {
+    "cantidad": 6,
+    "color": "azul"
+  },
+  "estaciones": {
+    "1": "verde",
+    "2": "rojo",
+    "3": "verde",
+    "4": "azul"
+  },
+  "calibracion_camara": {
+    "paso_mm": 20.0,
+    "modo": "cartesiano",
+    "joints": [
+      4,
+      5
+    ],
+    "paso_grados": 8.0,
+    "tolerancia_mm": 25.0
+  }
+}
